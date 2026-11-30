@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tree-count-app-v1.0.0';
+const CACHE_NAME = 'tree-count-app-v0.2.0';
 const MODEL_CACHE_NAME = 'tree-count-ai-models-v1';
 
 const CORE_ASSETS = [
@@ -7,7 +7,6 @@ const CORE_ASSETS = [
   './manifest.json'
 ];
 
-// インストール時：HTTPキャッシュを完全バイパスして最新アセットを取得し即座に待機解除
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
@@ -26,7 +25,6 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// アクティベート時：現行キャッシュ以外の全古いキャッシュを強制削除し全タブを即時制御
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
@@ -43,9 +41,6 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// フェッチ戦略：
-// 1. AIモデル・WASM等の外部大容量リソース -> Cache-First（山林オフライン動作用）
-// 2. アプリ本体HTML/JS/JSON等 -> 超強力 Network-First（cache: 'no-store' で絶対最新取得）
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -72,7 +67,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // アプリ本体は常にネットワークから最新を強制取得し、オフライン時のみキャッシュへフォールバック
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
@@ -95,7 +89,6 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// アプリ側からの即時更新・キャッシュ全消去メッセージ応答
 self.addEventListener('message', (event) => {
   if (!event.data) return;
   if (event.data.type === 'SKIP_WAITING') {
