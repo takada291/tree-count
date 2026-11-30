@@ -252,7 +252,7 @@
     }
     @media (orientation: landscape) {
       .side-panel {
-        width: 250px;
+        width: 256px;
         border-top: none;
         border-left: 1px solid var(--panel-border);
         justify-content: space-between;
@@ -277,11 +277,11 @@
       background: #0f172a;
       border: 1px solid #334155;
       border-radius: 9px;
-      padding: 5px 6px;
+      padding: 5px 4px;
       text-align: center;
     }
     .stat-label {
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       color: var(--muted);
     }
     .stat-val {
@@ -289,13 +289,19 @@
       font-weight: 800;
       color: #4ade80;
       margin-top: 1px;
+      white-space: nowrap;
     }
     .stat-val.sub {
       color: #38bdf8;
-      font-size: 0.98rem;
+      font-size: 0.88rem;
     }
 
-    /* 拡大コントロール（移動は無し） */
+    /* 拡大＆移動（← → ↑ ↓）コントロール */
+    .zoom-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
     .zoom-row {
       display: flex;
       gap: 5px;
@@ -317,15 +323,16 @@
       border-color: #fb923c;
     }
     .zoom-step-btn {
-      width: 40px;
-      background: #334155;
+      width: 38px;
+      background: #1e40af;
       color: #fff;
-      border: 1px solid #475569;
+      border: 1px solid #60a5fa;
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: 1rem;
       font-weight: 800;
       cursor: pointer;
       display: none;
+      touch-action: manipulation;
     }
     .zoom-step-btn.visible {
       display: inline-block;
@@ -333,6 +340,33 @@
     .zoom-btn:disabled, .zoom-step-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
+    }
+    .pan-row {
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .pan-row.visible {
+      display: grid;
+    }
+    .pan-btn {
+      height: 36px;
+      background: #0f172a;
+      color: #e0f2fe;
+      border: 1px solid #38bdf8;
+      border-radius: 8px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .pan-btn:active {
+      background: #0369a1;
+      transform: scale(0.95);
     }
 
     .controls-row {
@@ -477,7 +511,7 @@
   <div class="app-shell">
     <header>
       <div class="brand">
-        <span>🌲 立木本数 <span class="ver-tag">V0.2</span></span>
+        <span>🌲 立木本数 <span class="ver-tag">V0.3</span></span>
         <span id="aiStatus" class="ai-badge loading">AI準備中...</span>
       </div>
       <div class="header-guide" id="guideText">📱 スマホを横持ちで操作してください</div>
@@ -506,8 +540,7 @@
 
         <div class="floating-tools" id="floatingTools" style="display:none;">
           <button class="chip-btn active" id="toggleRing">⭕ 境界線</button>
-          <button class="chip-btn" id="toggleHeatmap">🌡️ AI遠近マップ</button>
-          <button class="chip-btn" id="toggleZoneMask">🔦 圏内ハイライト</button>
+          <button class="chip-btn active" id="toggleZoneMask">🔦 圏内ハイライト</button>
         </div>
       </div>
 
@@ -527,11 +560,19 @@
           </div>
         </div>
 
-        <!-- 移動は無しで画面の拡大・戻る機能 -->
-        <div class="zoom-row">
-          <button class="zoom-btn" id="btnToggleZoom" disabled>🔍 拡大</button>
-          <button class="zoom-step-btn" id="btnZoomOut" disabled>－</button>
-          <button class="zoom-step-btn" id="btnZoomIn" disabled>＋</button>
+        <!-- 拡大・戻る ＋ 移動4キー（← ↑ ↓ →） -->
+        <div class="zoom-wrap">
+          <div class="zoom-row">
+            <button class="zoom-btn" id="btnToggleZoom" disabled>🔍 拡大</button>
+            <button class="zoom-step-btn" id="btnZoomOut" disabled aria-label="縮小">－</button>
+            <button class="zoom-step-btn" id="btnZoomIn" disabled aria-label="拡大">＋</button>
+          </div>
+          <div class="pan-row" id="panControls">
+            <button type="button" class="pan-btn" data-pan="left" aria-label="左へ移動">←</button>
+            <button type="button" class="pan-btn" data-pan="up" aria-label="上へ移動">↑</button>
+            <button type="button" class="pan-btn" data-pan="down" aria-label="下へ移動">↓</button>
+            <button type="button" class="pan-btn" data-pan="right" aria-label="右へ移動">→</button>
+          </div>
         </div>
 
         <div class="controls-row">
@@ -548,7 +589,7 @@
   <input type="file" id="inputCamera" accept="image/*" capture="environment" style="display:none;" />
   <input type="file" id="inputAlbum" accept="image/*" style="display:none;" />
 
-  <!-- 設定モーダル（傾斜角・俯角・焦点距離をオミット、ポール長は1m単位プルダウン） -->
+  <!-- 設定モーダル -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -593,7 +634,7 @@
     </div>
   </div>
 
-  <!-- 保存プレビューモーダル（まず測定結果を合成した画像を表示） -->
+  <!-- 保存プレビューモーダル -->
   <div class="modal-backdrop" id="savePreviewModal">
     <div class="modal-sheet" style="max-width:560px;">
       <div class="modal-header">
@@ -618,36 +659,36 @@
     env.allowLocalModels = false;
     env.useBrowserCache = true;
 
-    // カメラは等倍（24mm相当）縛り・水平基準
+    // カメラ等倍（24mm相当）縛り
     const FIXED_FOCAL_35MM = 24;
 
     const state = {
       img: null,
       imgWidth: 0,
       imgHeight: 0,
-      // 2つの十字マーカー（[0]: ポール上端, [1]: ポール下端）
+      // 2つの十字マーカー
       crosshairs: [],
       draggingIdx: -1,
       lastFocusImgPt: null,
       trees: [], // [{x, y, distFromCenter, inPlot, manualOverride}]
-      // ビュー・拡大（移動なし）
+      // ビュー・拡大・移動（パン）
       baseScale: 1,
       baseOffsetX: 0,
       baseOffsetY: 0,
       zoomFactor: 1.0,
       zoomOriginX: 0,
       zoomOriginY: 0,
-      // 表示レイヤー
+      panX: 0,
+      panY: 0,
+      // 表示レイヤー（圏内ハイライトは初期ON）
       showRing: true,
-      showHeatmap: false,
-      showZoneMask: false,
+      showZoneMask: true,
       // AI深度
       depthEstimator: null,
       aiReady: false,
       depthMap: null,
       depthW: 0,
       depthH: 0,
-      heatmapCanvas: null,
       zoneMaskCanvas: null,
       calibK: null,
       calibC: null,
@@ -661,6 +702,7 @@
 
     const canvas = document.getElementById('mainCanvas');
     const ctx = canvas.getContext('2d');
+    let panRepeatTimer = null;
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -674,8 +716,8 @@
       return Math.sqrt(state.areaM2 / Math.PI);
     }
 
-    // 起動直後の案内表示
     window.addEventListener('load', () => {
+      initPanButtons();
       showToast('📱 スマホを横持ちで操作してください');
     });
 
@@ -717,8 +759,8 @@
       const topY = Math.round(state.imgHeight * 0.36);
       const botY = Math.round(state.imgHeight * 0.64);
       state.crosshairs = [
-        { x: cx, y: topY }, // [0] 上端
-        { x: cx, y: botY }  // [1] 下端（根元）
+        { x: cx, y: topY },
+        { x: cx, y: botY }
       ];
       state.lastFocusImgPt = { x: cx, y: Math.round((topY + botY) / 2) };
       computePlotGeometry();
@@ -752,7 +794,6 @@
           state.imgHeight = h;
           state.trees = [];
           state.depthMap = null;
-          state.heatmapCanvas = null;
           state.zoneMaskCanvas = null;
           state.calibK = null;
           state.calibC = null;
@@ -791,7 +832,6 @@
         state.depthH = dh;
         state.depthMap = tensor.data;
 
-        buildHeatmapCanvas();
         if (state.center3D) {
           calibrateDepthAndBuildZoneMask();
           recalculateAllTrees();
@@ -804,37 +844,6 @@
         badge.textContent = 'AI解析エラー';
         badge.className = 'ai-badge error';
       }
-    }
-
-    function buildHeatmapCanvas() {
-      if (!state.depthMap) return;
-      const w = state.depthW;
-      const h = state.depthH;
-      const data = state.depthMap;
-      let min = Infinity, max = -Infinity;
-      for (let i = 0; i < data.length; i++) {
-        if (data[i] < min) min = data[i];
-        if (data[i] > max) max = data[i];
-      }
-      const range = (max - min) || 1;
-
-      const hc = document.createElement('canvas');
-      hc.width = w;
-      hc.height = h;
-      const hctx = hc.getContext('2d');
-      const imgData = hctx.createImageData(w, h);
-      const px = imgData.data;
-
-      for (let i = 0; i < data.length; i++) {
-        const t = (data[i] - min) / range;
-        const idx = i * 4;
-        px[idx]     = Math.round(255 * Math.min(1, Math.max(0, 1.5 - Math.abs(4 * t - 3))));
-        px[idx + 1] = Math.round(255 * Math.min(1, Math.max(0, 1.5 - Math.abs(4 * t - 2))));
-        px[idx + 2] = Math.round(255 * Math.min(1, Math.max(0, 1.5 - Math.abs(4 * t - 1))));
-        px[idx + 3] = 135;
-      }
-      hctx.putImageData(imgData, 0, 0);
-      state.heatmapCanvas = hc;
     }
 
     function sampleDepthAt(u, v) {
@@ -853,7 +862,6 @@
       return vals[Math.floor(vals.length / 2)];
     }
 
-    // カメラ等倍（24mm）基準のピンホールパラメータ
     function getCameraParams() {
       const longSide = Math.max(state.imgWidth, state.imgHeight);
       const fPx = longSide * (FIXED_FOCAL_35MM / 36.0);
@@ -867,7 +875,6 @@
       if (state.crosshairs.length !== 2) return;
       const { fPx, cx, cy } = getCameraParams();
 
-      // Y座標が大きい方（画像の下側）をポール根元、小さい方をポール上端と自動判定
       const p0 = state.crosshairs[0];
       const p1 = state.crosshairs[1];
       const poleBase = p0.y >= p1.y ? p0 : p1;
@@ -886,7 +893,6 @@
 
       state.center3D = { x: Xb, y: Yb, z: Zb, horizDist, basePt: poleBase, topPt: poleTop };
 
-      // 水平面の円周72点を3D透視投影
       const R = getRadius();
       const ring = [];
       const steps = 72;
@@ -912,7 +918,7 @@
       recalculateAllTrees();
     }
 
-    // AI深度マップのキャリブレーション＆圏内ハイライト生成
+    // AI深度キャリブレーション＆圏内ハイライト生成
     function calibrateDepthAndBuildZoneMask() {
       if (!state.depthMap || !state.center3D || state.ringPoints2D.length === 0) return;
       const samples = [];
@@ -1048,9 +1054,46 @@
       state.baseScale = Math.min(sx, sy);
       state.baseOffsetX = (rect.width - state.imgWidth * state.baseScale) / 2;
       state.baseOffsetY = (rect.height - state.imgHeight * state.baseScale) / 2;
+      clampPan();
     }
 
-    // 現在の拡大状態を含む座標変換取得
+    // パン範囲クランプ（画像が画面外へ飛び出さないよう制限）
+    function clampPan() {
+      if (!state.img || state.zoomFactor <= 1.0) {
+        state.panX = 0;
+        state.panY = 0;
+        return;
+      }
+      const rect = document.getElementById('viewport').getBoundingClientRect();
+      const s = state.baseScale * state.zoomFactor;
+      const dispW = state.imgWidth * s;
+      const dispH = state.imgHeight * s;
+
+      const cxScreen = state.baseOffsetX + state.zoomOriginX * state.baseScale;
+      const cyScreen = state.baseOffsetY + state.zoomOriginY * state.baseScale;
+      const rawOffX = cxScreen - state.zoomOriginX * s;
+      const rawOffY = cyScreen - state.zoomOriginY * s;
+
+      let minOffX, maxOffX, minOffY, maxOffY;
+      if (dispW > rect.width) {
+        minOffX = rect.width - dispW;
+        maxOffX = 0;
+      } else {
+        minOffX = maxOffX = (rect.width - dispW) / 2;
+      }
+      if (dispH > rect.height) {
+        minOffY = rect.height - dispH;
+        maxOffY = 0;
+      } else {
+        minOffY = maxOffY = (rect.height - dispH) / 2;
+      }
+
+      const clampedOffX = Math.max(minOffX, Math.min(maxOffX, rawOffX + state.panX));
+      const clampedOffY = Math.max(minOffY, Math.min(maxOffY, rawOffY + state.panY));
+      state.panX = clampedOffX - rawOffX;
+      state.panY = clampedOffY - rawOffY;
+    }
+
     function getViewTransform() {
       const s = state.baseScale * state.zoomFactor;
       if (state.zoomFactor <= 1.0) {
@@ -1058,8 +1101,8 @@
       }
       const cxScreen = state.baseOffsetX + state.zoomOriginX * state.baseScale;
       const cyScreen = state.baseOffsetY + state.zoomOriginY * state.baseScale;
-      const offsetX = cxScreen - state.zoomOriginX * s;
-      const offsetY = cyScreen - state.zoomOriginY * s;
+      const offsetX = cxScreen - state.zoomOriginX * s + state.panX;
+      const offsetY = cyScreen - state.zoomOriginY * s + state.panY;
       return { scale: s, offsetX, offsetY };
     }
 
@@ -1074,7 +1117,7 @@
       };
     }
 
-    // 拡大・戻る制御（移動ボタンなし）
+    // 拡大・戻る ＋ ← ↑ ↓ → パン制御
     function toggleZoom() {
       if (!state.img) return;
       if (state.zoomFactor <= 1.0) {
@@ -1082,9 +1125,12 @@
         state.zoomOriginX = focus.x;
         state.zoomOriginY = focus.y;
         state.zoomFactor = 2.0;
+        state.panX = 0;
+        state.panY = 0;
+        clampPan();
         updateZoomButtons();
         render();
-        showToast('2.0倍に拡大しました（「戻す」で全体表示）');
+        showToast('2.0倍に拡大しました（←↑↓→で移動）');
       } else {
         resetZoom();
       }
@@ -1093,12 +1139,54 @@
     function changeZoomStep(delta) {
       if (!state.img || state.zoomFactor <= 1.0) return;
       state.zoomFactor = Math.min(4.0, Math.max(1.5, Math.round((state.zoomFactor + delta) * 10) / 10));
+      clampPan();
       updateZoomButtons();
       render();
     }
 
+    function panView(direction) {
+      if (!state.img || state.zoomFactor <= 1.0) return;
+      const rect = document.getElementById('viewport').getBoundingClientRect();
+      const stepX = Math.max(36, rect.width * 0.14);
+      const stepY = Math.max(36, rect.height * 0.14);
+
+      if (direction === 'left')  state.panX += stepX;
+      if (direction === 'right') state.panX -= stepX;
+      if (direction === 'up')    state.panY += stepY;
+      if (direction === 'down')  state.panY -= stepY;
+
+      clampPan();
+      render();
+    }
+
+    function stopPanRepeat() {
+      if (panRepeatTimer) {
+        clearInterval(panRepeatTimer);
+        panRepeatTimer = null;
+      }
+    }
+
+    function initPanButtons() {
+      document.querySelectorAll('[data-pan]').forEach((btn) => {
+        const dir = btn.getAttribute('data-pan');
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          panView(dir);
+          stopPanRepeat();
+          panRepeatTimer = setInterval(() => panView(dir), 110);
+        });
+        btn.addEventListener('pointerup', stopPanRepeat);
+        btn.addEventListener('pointerleave', stopPanRepeat);
+        btn.addEventListener('pointercancel', stopPanRepeat);
+        btn.addEventListener('contextmenu', (e) => e.preventDefault());
+      });
+    }
+
     function resetZoom(silent = false) {
+      stopPanRepeat();
       state.zoomFactor = 1.0;
+      state.panX = 0;
+      state.panY = 0;
       updateZoomButtons();
       if (!silent && state.img) render();
     }
@@ -1107,12 +1195,14 @@
       const btn = document.getElementById('btnToggleZoom');
       const bOut = document.getElementById('btnZoomOut');
       const bIn = document.getElementById('btnZoomIn');
+      const panRow = document.getElementById('panControls');
       const isZoomed = state.zoomFactor > 1.0;
 
       btn.textContent = isZoomed ? `🔍 戻す (${state.zoomFactor.toFixed(1)}x)` : '🔍 拡大';
       btn.classList.toggle('active', isZoomed);
       bOut.classList.toggle('visible', isZoomed);
       bIn.classList.toggle('visible', isZoomed);
+      panRow.classList.toggle('visible', isZoomed);
       bOut.disabled = !isZoomed || state.zoomFactor <= 1.5;
       bIn.disabled = !isZoomed || state.zoomFactor >= 4.0;
     }
@@ -1137,10 +1227,8 @@
       // 1. 元画像
       targetCtx.drawImage(state.img, 0, 0, state.imgWidth, state.imgHeight);
 
-      // 2. AIヒートマップ or 圏内ハイライト
-      if (state.showHeatmap && state.heatmapCanvas) {
-        targetCtx.drawImage(state.heatmapCanvas, 0, 0, state.imgWidth, state.imgHeight);
-      } else if (state.showZoneMask && state.zoneMaskCanvas) {
+      // 2. 圏内ハイライト
+      if (state.showZoneMask && state.zoneMaskCanvas) {
         targetCtx.drawImage(state.zoneMaskCanvas, 0, 0, state.imgWidth, state.imgHeight);
       }
 
@@ -1181,7 +1269,7 @@
         targetCtx.restore();
       }
 
-      // 4. 2つの十字マーカー（編集画面のみ表示、保存画像には描かない）
+      // 4. 2つの十字マーカー（編集画面のみ表示）
       if (!isExport && state.crosshairs.length === 2) {
         const p0 = state.crosshairs[0];
         const p1 = state.crosshairs[1];
@@ -1229,7 +1317,6 @@
           targetCtx.textBaseline = 'middle';
           targetCtx.fillText(`${inCount}`, t.x, t.y);
         } else {
-          // プロット外は視認性の高いカプセル型バッジ
           const txt = `外(${t.distFromCenter.toFixed(1)}m)`;
           targetCtx.font = `bold ${Math.round(11 * uiScale)}px sans-serif`;
           const tw = targetCtx.measureText(txt).width;
@@ -1254,12 +1341,10 @@
       targetCtx.restore();
     }
 
-    // 層積検尺アプリ準拠の十字マーカー描画
     function drawCrosshair(c, x, y, isDragging, uiScale) {
       const arm = (isDragging ? 38 : 28) * uiScale;
       c.save();
 
-      // 白縁取り十字
       c.beginPath();
       c.moveTo(x - arm, y); c.lineTo(x + arm, y);
       c.moveTo(x, y - arm); c.lineTo(x, y + arm);
@@ -1268,7 +1353,6 @@
       c.lineCap = 'round';
       c.stroke();
 
-      // 赤/オレンジ十字
       c.beginPath();
       c.moveTo(x - arm, y); c.lineTo(x + arm, y);
       c.moveTo(x, y - arm); c.lineTo(x, y + arm);
@@ -1277,14 +1361,12 @@
       c.lineCap = 'round';
       c.stroke();
 
-      // 外周白リング
       c.beginPath();
       c.arc(x, y, (isDragging ? 13 : 9) * uiScale, 0, Math.PI * 2);
       c.strokeStyle = '#ffffff';
       c.lineWidth = 2 * uiScale;
       c.stroke();
 
-      // 中心緑ドット
       c.beginPath();
       c.arc(x, y, 2.8 * uiScale, 0, Math.PI * 2);
       c.fillStyle = '#00e676';
@@ -1382,7 +1464,6 @@
         const pt = screenToImage(e.clientX, e.clientY);
         if (pt.x < 0 || pt.x > state.imgWidth || pt.y < 0 || pt.y > state.imgHeight) return;
 
-        // 既存マーカー再タップ：内外切替 → 削除
         const { scale } = getViewTransform();
         const hitRadius = 24 / scale;
         const hitIdx = state.trees.findIndex(t => Math.hypot(t.x - pt.x, t.y - pt.y) <= hitRadius);
@@ -1451,23 +1532,9 @@
       this.classList.toggle('active', state.showRing);
       render();
     };
-    document.getElementById('toggleHeatmap').onclick = function() {
-      if (!state.heatmapCanvas) { showToast('AI遠近マップはまだ生成されていません'); return; }
-      state.showHeatmap = !state.showHeatmap;
-      if (state.showHeatmap) {
-        state.showZoneMask = false;
-        document.getElementById('toggleZoneMask').classList.remove('active');
-      }
-      this.classList.toggle('active', state.showHeatmap);
-      render();
-    };
     document.getElementById('toggleZoneMask').onclick = function() {
       if (!state.zoneMaskCanvas) { showToast('AI解析完了後に使用できます'); return; }
       state.showZoneMask = !state.showZoneMask;
-      if (state.showZoneMask) {
-        state.showHeatmap = false;
-        document.getElementById('toggleHeatmap').classList.remove('active');
-      }
       this.classList.toggle('active', state.showZoneMask);
       render();
     };
@@ -1485,7 +1552,7 @@
       }
     };
 
-    // 保存ボタンを押したらまず測定結果合成済みのプレビュー画像を表示
+    // 保存プレビュー生成
     document.getElementById('btnSaveImage').onclick = () => {
       if (!state.img) return;
       showToast('保存用画像を生成中...');
@@ -1507,39 +1574,39 @@
       const expCtx = exp.getContext('2d');
       drawScene(expCtx, state.imgWidth, state.imgHeight, true);
 
-      // 左下に測定結果・日時・位置情報を合成
+      // 左下にスッキリと測定結果を合成
       const inCount = state.trees.filter(t => t.inPlot).length;
       const haCount = Math.round(inCount * (10000 / state.areaM2));
-      const distStr = state.center3D ? `${state.center3D.horizDist.toFixed(1)}m` : '--';
       const timeStr = new Date().toLocaleString('ja-JP');
 
       const line1 = `撮影日時: ${timeStr}`;
       const line2 = (lat && lon) ? `位置情報: Lat ${lat}, Lon ${lon}` : `位置情報: 未取得`;
-      const line3 = `立木本数: ${inCount}本 (${haCount.toLocaleString()}本/ha) / 面積: ${state.areaM2}㎡(R=${getRadius().toFixed(2)}m) / 中心距離: ${distStr}`;
+      const line3 = `立木本数: ${inCount}本（${haCount.toLocaleString()}本/ha）`;
 
-      const fontSize = Math.max(15, Math.round(state.imgWidth * 0.017));
+      const fontSize = Math.max(13, Math.round(state.imgWidth * 0.0145));
       expCtx.font = `bold ${fontSize}px sans-serif`;
       const maxTw = Math.max(
         expCtx.measureText(line1).width,
         expCtx.measureText(line2).width,
         expCtx.measureText(line3).width
       );
-      const pad = Math.round(fontSize * 0.8);
-      const lineH = Math.round(fontSize * 1.45);
-      const boxW = Math.min(exp.width - 20, maxTw + pad * 2);
-      const boxH = lineH * 3 + pad;
-      const boxX = 12;
-      const boxY = exp.height - boxH - 12;
+      const padX = Math.round(fontSize * 0.7);
+      const padY = Math.round(fontSize * 0.55);
+      const lineH = Math.round(fontSize * 1.38);
+      const boxW = Math.min(exp.width - 20, maxTw + padX * 2);
+      const boxH = lineH * 3 + padY * 2;
+      const boxX = 10;
+      const boxY = exp.height - boxH - 10;
 
       expCtx.fillStyle = 'rgba(15, 23, 42, 0.78)';
       expCtx.fillRect(boxX, boxY, boxW, boxH);
       expCtx.fillStyle = '#ffffff';
       expCtx.textAlign = 'left';
       expCtx.textBaseline = 'middle';
-      expCtx.fillText(line1, boxX + pad, boxY + pad * 0.6 + lineH * 0.5);
-      expCtx.fillText(line2, boxX + pad, boxY + pad * 0.6 + lineH * 1.5);
+      expCtx.fillText(line1, boxX + padX, boxY + padY + lineH * 0.5);
+      expCtx.fillText(line2, boxX + padX, boxY + padY + lineH * 1.5);
       expCtx.fillStyle = '#4ade80';
-      expCtx.fillText(line3, boxX + pad, boxY + pad * 0.6 + lineH * 2.5);
+      expCtx.fillText(line3, boxX + padX, boxY + padY + lineH * 2.5);
 
       state.previewDataUrl = exp.toDataURL('image/jpeg', 0.92);
       document.getElementById('previewImg').src = state.previewDataUrl;
