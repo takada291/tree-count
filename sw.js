@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tree-count-app-v0.4.0';
+const CACHE_NAME = 'tree-count-app-v0.6.0';
 const MODEL_CACHE_NAME = 'tree-count-ai-models-v1';
 
 const CORE_ASSETS = [
