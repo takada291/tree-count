@@ -11,6 +11,13 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-WXBP6CPKLP"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-WXBP6CPKLP');
+</script>
 <style>
 :root{--bg:#0f172a;--pn:#1e293b;--bd:#334155;--pr:#16a34a;--dk:#14532d;--wn:#f59e0b;--er:#ef4444;--tx:#f8fafc;--mt:#94a3b8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -29,9 +36,9 @@ header{display:flex;align-items:center;justify-content:space-between;padding:max
 .vp{position:relative;flex:1;min-width:0;min-height:0;background:#020617;overflow:hidden;touch-action:none;display:flex;align-items:center;justify-content:center}
 canvas#c{display:block;width:100%;height:100%}
 .em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;z-index:15}
-.ec{background:var(--pn);border:1px solid var(--bd);border-radius:16px;padding:16px 20px;max-width:480px;width:100%;box-shadow:0 10px 25px rgba(0,0,0,.5)}
-.la{background:#fef3c7;color:#92400e;border:2px solid #f59e0b;border-radius:10px;padding:8px 12px;font-size:.92rem;font-weight:800;margin-bottom:10px}
-.ec p{margin:0 0 12px;font-size:.82rem;color:#cbd5e1;line-height:1.45}
+.ec{background:var(--pn);border:1px solid var(--bd);border-radius:16px;padding:16px 20px;max-width:500px;width:100%;box-shadow:0 10px 25px rgba(0,0,0,.5)}
+.la{background:#fef3c7;color:#92400e;border:2px solid #f59e0b;border-radius:10px;padding:8px 12px;font-size:.9rem;font-weight:800;margin-bottom:10px;line-height:1.35}
+.ec p{margin:0 0 12px;font-size:.82rem;color:#cbd5e1;line-height:1.48}
 .ur,.pr{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pr{gap:5px}
 .fb{display:flex;align-items:center;justify-content:center;gap:4px;border-radius:9px;padding:10px 8px;font-size:.86rem;font-weight:700;color:#fff;cursor:pointer;touch-action:manipulation;white-space:nowrap}
 .pr .fb{padding:7px 4px;font-size:.78rem;border-radius:8px}
@@ -69,16 +76,16 @@ canvas#c{display:block;width:100%;height:100%}
 <body>
 <div class="app">
 <header>
-<div class="br"><span>🌲 立木本数 <span class="vr">V0.6.1</span></span><span id="aiSt" class="bg ld">AI準備中...</span></div>
-<div class="gd" id="gdTx">📱 スマホを横持ちで操作してください</div>
+<div class="br"><span>🌲 立木本数 <span class="vr">V0.7</span></span><span id="aiSt" class="bg ld">AI準備中...</span></div>
+<div class="gd" id="gdTx">📱 スマホを横持ち（16:9横長）で操作してください</div>
 <button type="button" class="ib" id="bSet">⚙️ 設定</button>
 </header>
 <div class="wk">
 <div class="vp" id="vp">
 <canvas id="c"></canvas>
 <div class="em" id="emSt"><div class="ec">
-<div class="la">📱 スマホを横持ちで操作してください</div>
-<p>プロット中心に<strong>2mポール</strong>を立て、円全体（100㎡・半径5.64m）が収まる位置からカメラ<strong>等倍（1x）</strong>でワンショット撮影してください。</p>
+<div class="la">📱 スマホを横持ち・アスペクト比「16:9（横長）」で撮影・操作してください</div>
+<p>プロット中心に<strong>2mポール</strong>を立て、カメラを<strong>16:9（横長）・等倍（1x）</strong>にして円全体（100㎡・半径5.64m）が収まる位置からワンショット撮影してください。<br><span style="color:#94a3b8;font-size:.76rem;">※4:3等で撮影された写真は自動で16:9横長へ中央切出しします</span></p>
 <div class="ur">
 <label class="fb cam">📸 撮影する<input type="file" id="ic1" accept="image/*" capture="environment"></label>
 <label class="fb alb">🖼️ 写真を選ぶ<input type="file" id="ia1" accept="image/*"></label>
@@ -136,10 +143,12 @@ canvas#c{display:block;width:100%;height:100%}
 <script type="module">
 import{pipeline,env}from'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0';
 env.allowLocalModels=false;env.useBrowserCache=true;
-const F35=24,S={img:null,w:0,h:0,cr:[],dr:-1,fc:null,tr:[],bs:1,bx:0,by:0,zm:1,zx:0,zy:0,px:0,py:0,sz:true,est:null,ok:false,dm:null,dw:0,dh:0,zc:null,zx2:null,mw:0,mh:0,bt:null,zg:null,k:null,c:null,c3:null,rg:[],ar:100,pl:2,pu:null};
+// スマホ1x(35mm換算24mm・4:3センサー横幅34.613mm相当)の16:9横長基準
+const TARGET_AR=16/9,FOCAL_RATIO_16_9=24/34.613;
+const S={img:null,w:0,h:0,cr:[],dr:-1,fc:null,tr:[],bs:1,bx:0,by:0,zm:1,zx:0,zy:0,px:0,py:0,sz:true,est:null,ok:false,dm:null,dw:0,dh:0,zc:null,zx2:null,mw:0,mh:0,bt:null,zg:null,k:null,c:null,c3:null,rg:[],ar:100,pl:2,pu:null};
 const vp=document.getElementById('vp'),cv=document.getElementById('c'),cx=cv.getContext('2d');let pt=null,rf=false;
 const rdr=()=>{if(rf)return;rf=true;requestAnimationFrame(()=>{rf=false;draw(cx,false)})};
-const tst=m=>{const e=document.getElementById('tst');e.textContent=m;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2500)};
+const tst=m=>{const e=document.getElementById('tst');e.textContent=m;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2800)};
 const gR=()=>Math.sqrt(S.ar/Math.PI);
 
 async function initAI(){
@@ -155,20 +164,33 @@ if(S.img&&!S.dm)runD();
 
 function ctrCr(){
 if(!S.img)return;
-const x=Math.round(S.w*.5),t=Math.round(S.h*.36),b=Math.round(S.h*.64);
+const x=Math.round(S.w*.5),t=Math.round(S.h*.34),b=Math.round(S.h*.66);
 S.cr=[{x,y:t},{x,y:b}];S.fc={x,y:Math.round((t+b)/2)};calcG(true);updUI();rdr();
 }
 
+// 16:9横長前提の画像正規化（非16:9画像は中央を16:9で切り出し、最大1600x900に統一）
 function onF(e){
 const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
 const rd=new FileReader();
 rd.onload=ev=>{const im=new Image();im.onload=()=>{
-let w=im.naturalWidth,h=im.naturalHeight;if(Math.max(w,h)>1600){const r=1600/Math.max(w,h);w=Math.round(w*r);h=Math.round(h*r)}
-const o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').drawImage(im,0,0,w,h);
+const nw=im.naturalWidth,nh=im.naturalHeight,srcAR=nw/nh,isPort=nh>nw;
+let sx=0,sy=0,sw=nw,sh=nh,cropped=false;
+if(Math.abs(srcAR-TARGET_AR)>0.02){
+cropped=true;
+if(srcAR>TARGET_AR){sw=Math.round(nh*TARGET_AR);sx=Math.round((nw-sw)/2)}
+else{sh=Math.round(nw/TARGET_AR);sy=Math.round((nh-sh)/2)}
+}
+const w=Math.min(1600,sw),h=Math.round(w/TARGET_AR);
+const o=document.createElement('canvas');o.width=w;o.height=h;
+const oc=o.getContext('2d');oc.imageSmoothingEnabled=true;oc.imageSmoothingQuality='high';
+oc.drawImage(im,sx,sy,sw,sh,0,0,w,h);
 const ni=new Image();ni.onload=()=>{
 S.img=ni;S.w=w;S.h=h;S.tr=[];S.dm=null;S.zc=null;S.zx2=null;S.bt=null;S.zg=null;S.k=null;S.c=null;S.c3=null;S.rg=[];
 rstZ(true);document.getElementById('emSt').style.display='none';fitV();ctrCr();
-tst('2つの「＋」をポールの両端へ移動してください');if(S.ok)runD();
+if(isPort)tst('⚠️ 縦長写真です。16:9横長で再撮影を推奨（仮で16:9切出）');
+else if(cropped)tst('16:9横長へ自動切出しました。「＋」をポール両端へ合わせてください');
+else tst('2つの「＋」をポールの両端へ移動してください');
+if(S.ok)runD();
 };ni.src=o.toDataURL('image/jpeg',.92);
 };im.src=ev.target.result};rd.readAsDataURL(f);
 }
@@ -187,7 +209,8 @@ for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){const sx=Math.min(S.dw-1,Math
 a.sort((x,y)=>x-y);return a[4];
 }
 
-const cam=()=>({f:Math.max(S.w,S.h)*(F35/36),cx:S.w/2,cy:S.h/2});
+// 16:9横長前提のカメラ焦点距離計算（横幅S.w基準）
+const cam=()=>({f:S.w*FOCAL_RATIO_16_9,cx:S.w/2,cy:S.h/2});
 
 function calcG(wm=true){
 if(S.cr.length!==2)return;const{f,cx,cy}=cam(),[p0,p1]=S.cr;
@@ -209,7 +232,8 @@ let sD=0,sY=0,sDD=0,sDY=0,n=sp.length;for(const s of sp){sD+=s.d;sY+=s.y;sDD+=s.
 const dn=n*sDD-sD*sD;if(Math.abs(dn)>1e-9){const k=(n*sDY-sD*sY)/dn,c=(sY-k*sD)/n;if(k>0){S.k=k;S.c=c}}
 }
 if(S.k===null)return;
-const rt=Math.min(1,240/Math.max(S.dw,S.dh)),mw=Math.max(64,Math.round(S.dw*rt)),mh=Math.max(64,Math.round(S.dh*rt));
+// 16:9完全一致の軽量マスク解像度（240x135）
+const mw=240,mh=135;
 if(!S.zc||S.mw!==mw||S.mh!==mh){S.zc=document.createElement('canvas');S.zc.width=mw;S.zc.height=mh;S.zx2=S.zc.getContext('2d');S.mw=mw;S.mh=mh;S.bt=new Uint8Array(mw*mh);S.zg=new Float32Array(mw*mh)}
 const dt=S.dm,dw=S.dw,dh=S.dh,{f,cx}=cam(),R2=gR()**2,c3x=S.c3.x,c3z=S.c3.z,k=S.k,c=S.c;
 const id=S.zx2.createImageData(mw,mh),px=id.data,bt=S.bt,zg=S.zg,xT=new Float32Array(mw),sT=new Int32Array(mw);
@@ -359,7 +383,7 @@ c.beginPath();c.arc(x,y,2.8*us,0,Math.PI*2);c.fillStyle='#00e676';c.fill();c.res
 }
 
 function updUI(){
-document.getElementById('gdTx').textContent=S.img?`👆 2つの「＋」をポール(${S.pl}m)両端へ移動 → 立木の幹をタップ`:'📱 スマホを横持ちで操作してください';
+document.getElementById('gdTx').textContent=S.img?`👆 2つの「＋」をポール(${S.pl}m)両端へ移動 → 立木の幹をタップ`:'📱 スマホを横持ち（16:9横長）で操作してください';
 const ic=S.tr.filter(t=>t.ok).length,hc=Math.round(ic*(10000/S.ar));
 document.getElementById('sCnt').textContent=`${ic} 本`;document.getElementById('sHa').textContent=`${hc.toLocaleString()} 本/ha`;
 document.getElementById('sDst').textContent=S.c3?`${S.c3.d.toFixed(1)} m`:'-- m';
@@ -443,7 +467,7 @@ const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.m
 }
 const onR=()=>{fitV();rdr()};if(typeof ResizeObserver!=='undefined')new ResizeObserver(onR).observe(vp);
 window.addEventListener('resize',onR);window.addEventListener('orientationchange',()=>setTimeout(onR,150));
-window.addEventListener('load',()=>{initP();tst('📱 スマホを横持ちで操作してください')});
+window.addEventListener('load',()=>{initP();tst('📱 スマホを横持ち・16:9横長で操作してください')});
 initAI();
 </script>
 </body>
