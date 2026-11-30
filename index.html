@@ -6,11 +6,13 @@
   <meta name="theme-color" content="#14532d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="立木本数" />
   <title>立木本数</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2314532d'/%3E%3Cellipse cx='50' cy='76' rx='36' ry='12' fill='none' stroke='%234ade80' stroke-width='4' stroke-dasharray='6 4'/%3E%3Cpolygon points='50,16 32,46 42,46 28,68 72,68 58,46 68,46' fill='%2322c55e'/%3E%3Crect x='46' y='66' width='8' height='12' fill='%23a16207'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
 
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-WXBP6CPKLP"></script>
+   <script async src="https://www.googletagmanager.com/gtag/js?id=G-WXBP6CPKLP"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
@@ -18,7 +20,7 @@
 
       // ここも測定IDに書き換えます
       gtag('config', 'G-WXBP6CPKLP');
-  </script>
+    </script>
   
   <style>
     :root {
@@ -99,7 +101,7 @@
     .header-guide {
       flex: 1;
       text-align: center;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       color: #fef08a;
       overflow: hidden;
@@ -200,70 +202,49 @@
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 11px 10px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-secondary {
-      background: #334155;
-      color: #fff;
-      border: 1px solid #475569;
-      border-radius: 10px;
-      padding: 11px 10px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* フローティングツール（表示レイヤー切替） */
-    .floating-tools {
-      position: absolute;
-      bottom: 8px;
-      left: 8px;
+    .file-label-btn {
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      pointer-events: none;
-      z-index: 10;
-    }
-    .chip-btn {
-      pointer-events: auto;
-      background: rgba(15, 23, 42, 0.86);
-      color: #e2e8f0;
-      border: 1px solid #475569;
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 0.74rem;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border-radius: 9px;
+      padding: 10px 8px;
+      font-size: 0.86rem;
       font-weight: 700;
-      backdrop-filter: blur(4px);
+      color: #fff;
       cursor: pointer;
+      text-align: center;
+      touch-action: manipulation;
       white-space: nowrap;
     }
-    .chip-btn.active {
-      background: rgba(22, 163, 74, 0.92);
-      border-color: #86efac;
-      color: #fff;
+    .file-label-btn:active {
+      transform: scale(0.97);
+    }
+    .file-label-btn.cam {
+      background: #1565c0;
+      border: 1px solid #3b82f6;
+    }
+    .file-label-btn.album {
+      background: #0288d1;
+      border: 1px solid #38bdf8;
+    }
+    .file-label-btn input[type="file"] {
+      display: none;
     }
 
     /* 操作・集計パネル（縦持ち時は下部、横持ち時は右サイドバー） */
     .side-panel {
       background: var(--panel);
       border-top: 1px solid var(--panel-border);
-      padding: 8px max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) 10px;
+      padding: 7px max(10px, env(safe-area-inset-right)) max(7px, env(safe-area-inset-bottom)) 10px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
       flex-shrink: 0;
     }
     @media (orientation: landscape) {
       .side-panel {
-        width: 256px;
+        width: 264px;
         border-top: none;
         border-left: 1px solid var(--panel-border);
         justify-content: space-between;
@@ -287,16 +268,16 @@
     .stat-box {
       background: #0f172a;
       border: 1px solid #334155;
-      border-radius: 9px;
-      padding: 5px 4px;
+      border-radius: 8px;
+      padding: 4px 4px;
       text-align: center;
     }
     .stat-label {
-      font-size: 0.65rem;
+      font-size: 0.64rem;
       color: var(--muted);
     }
     .stat-val {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 800;
       color: #4ade80;
       margin-top: 1px;
@@ -304,10 +285,22 @@
     }
     .stat-val.sub {
       color: #38bdf8;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
 
-    /* 拡大＆移動（← → ↑ ↓）コントロール */
+    /* 操作パネル内の撮影・選択ボタン */
+    .photo-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+    .photo-row .file-label-btn {
+      padding: 7px 4px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    /* 拡大＆移動（← ↑ ↓ →）コントロール */
     .zoom-wrap {
       display: flex;
       flex-direction: column;
@@ -323,8 +316,8 @@
       color: #fff;
       border: 1px solid #3b82f6;
       border-radius: 8px;
-      padding: 7px 6px;
-      font-size: 0.78rem;
+      padding: 6px 6px;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -334,12 +327,12 @@
       border-color: #fb923c;
     }
     .zoom-step-btn {
-      width: 38px;
+      width: 36px;
       background: #1e40af;
       color: #fff;
       border: 1px solid #60a5fa;
       border-radius: 8px;
-      font-size: 1rem;
+      font-size: 0.96rem;
       font-weight: 800;
       cursor: pointer;
       display: none;
@@ -361,12 +354,12 @@
       display: grid;
     }
     .pan-btn {
-      height: 36px;
+      height: 34px;
       background: #0f172a;
       color: #e0f2fe;
       border: 1px solid #38bdf8;
       border-radius: 8px;
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 800;
       cursor: pointer;
       touch-action: manipulation;
@@ -380,9 +373,10 @@
       transform: scale(0.95);
     }
 
+    /* メイン操作グリッド */
     .controls-row {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 5px;
     }
     @media (orientation: landscape) {
@@ -395,16 +389,35 @@
       color: #f8fafc;
       border: 1px solid #475569;
       border-radius: 8px;
-      padding: 8px 4px;
-      font-size: 0.74rem;
+      padding: 7px 4px;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
       white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .ctrl-btn.active {
+      background: #15803d;
+      border-color: #4ade80;
+      color: #fff;
+    }
+    .ctrl-btn.auto {
+      background: #6d28d9;
+      border-color: #a78bfa;
+      color: #fff;
     }
     .ctrl-btn.save {
       background: #15803d;
       border-color: #22c55e;
+    }
+    .ctrl-btn.update-btn {
+      width: 100%;
+      background: #1e293b;
+      border-color: #475569;
+      color: #93c5fd;
+      padding: 5px 6px;
+      font-size: 0.7rem;
     }
     .ctrl-btn:disabled {
       opacity: 0.45;
@@ -430,7 +443,7 @@
       border: 1px solid #475569;
       border-radius: 16px;
       width: 100%;
-      max-width: 460px;
+      max-width: 440px;
       max-height: 90dvh;
       overflow-y: auto;
       padding: 16px;
@@ -456,9 +469,6 @@
       flex-direction: column;
       gap: 5px;
     }
-    .form-item.full {
-      grid-column: 1 / -1;
-    }
     .form-item label {
       font-size: 0.78rem;
       color: #cbd5e1;
@@ -476,11 +486,6 @@
     .inline-row {
       display: flex;
       gap: 8px;
-    }
-    .divider {
-      border: 0;
-      border-top: 1px solid #334155;
-      margin: 12px 0;
     }
 
     /* 保存プレビュー画像 */
@@ -522,12 +527,11 @@
   <div class="app-shell">
     <header>
       <div class="brand">
-        <span>🌲 立木本数 <span class="ver-tag">V0.3</span></span>
+        <span>🌲 立木本数 <span class="ver-tag">V0.4</span></span>
         <span id="aiStatus" class="ai-badge loading">AI準備中...</span>
       </div>
       <div class="header-guide" id="guideText">📱 スマホを横持ちで操作してください</div>
       <div class="header-actions">
-        <button class="icon-btn" id="btnNewPhoto">📷 写真</button>
         <button class="icon-btn" id="btnOpenSettings">⚙️ 設定</button>
       </div>
     </header>
@@ -543,15 +547,16 @@
               プロット中心に<strong>2mポール</strong>を立て、円全体（100㎡・半径5.64m）が収まる位置からカメラ<strong>等倍（1x）</strong>でワンショット撮影してください。
             </p>
             <div class="upload-row">
-              <button class="btn-primary" id="btnCameraStart">📷 カメラ起動</button>
-              <button class="btn-secondary" id="btnAlbumStart">🖼️ 写真選択</button>
+              <label class="file-label-btn cam">
+                📸 撮影する
+                <input type="file" id="inputCameraStart" accept="image/*" capture="environment" />
+              </label>
+              <label class="file-label-btn album">
+                🖼️ 写真を選ぶ
+                <input type="file" id="inputAlbumStart" accept="image/*" />
+              </label>
             </div>
           </div>
-        </div>
-
-        <div class="floating-tools" id="floatingTools" style="display:none;">
-          <button class="chip-btn active" id="toggleRing">⭕ 境界線</button>
-          <button class="chip-btn active" id="toggleZoneMask">🔦 圏内ハイライト</button>
         </div>
       </div>
 
@@ -571,12 +576,24 @@
           </div>
         </div>
 
+        <!-- Android不具合対策：層積検尺アプリ準拠のlabel直結方式 -->
+        <div class="photo-row">
+          <label class="file-label-btn cam">
+            📸 撮影
+            <input type="file" id="inputCameraPanel" accept="image/*" capture="environment" />
+          </label>
+          <label class="file-label-btn album">
+            🖼️ 選択
+            <input type="file" id="inputAlbumPanel" accept="image/*" />
+          </label>
+        </div>
+
         <!-- 拡大・戻る ＋ 移動4キー（← ↑ ↓ →） -->
         <div class="zoom-wrap">
           <div class="zoom-row">
-            <button class="zoom-btn" id="btnToggleZoom" disabled>🔍 拡大</button>
-            <button class="zoom-step-btn" id="btnZoomOut" disabled aria-label="縮小">－</button>
-            <button class="zoom-step-btn" id="btnZoomIn" disabled aria-label="拡大">＋</button>
+            <button type="button" class="zoom-btn" id="btnToggleZoom" disabled>🔍 拡大</button>
+            <button type="button" class="zoom-step-btn" id="btnZoomOut" disabled aria-label="縮小">－</button>
+            <button type="button" class="zoom-step-btn" id="btnZoomIn" disabled aria-label="拡大">＋</button>
           </div>
           <div class="pan-row" id="panControls">
             <button type="button" class="pan-btn" data-pan="left" aria-label="左へ移動">←</button>
@@ -586,26 +603,27 @@
           </div>
         </div>
 
+        <!-- 各種操作ボタン -->
         <div class="controls-row">
-          <button class="ctrl-btn" id="btnCenterCrosshairs" disabled>🎯 十字中央</button>
-          <button class="ctrl-btn" id="btnUndoTree" disabled>↩️ 1本取消</button>
-          <button class="ctrl-btn" id="btnCopyText" disabled>📋 結果コピー</button>
-          <button class="ctrl-btn save" id="btnSaveImage" disabled>💾 画像保存</button>
+          <button type="button" class="ctrl-btn active" id="toggleZoneMask" disabled>🔦 圏内ハイライト</button>
+          <button type="button" class="ctrl-btn auto" id="btnAutoDetect" disabled>⚡ 自動検知(試)</button>
+          <button type="button" class="ctrl-btn" id="btnCenterCrosshairs" disabled>🎯 十字中央</button>
+          <button type="button" class="ctrl-btn" id="btnUndoTree" disabled>↩️ 1本取消</button>
+          <button type="button" class="ctrl-btn" id="btnCopyText" disabled>📋 結果コピー</button>
+          <button type="button" class="ctrl-btn save" id="btnSaveImage" disabled>💾 画像保存</button>
         </div>
+
+        <button type="button" class="ctrl-btn update-btn" id="btnForceUpdate">🔄 最新版へ強制更新</button>
       </div>
     </div>
   </div>
 
-  <!-- 隠しファイル入力 -->
-  <input type="file" id="inputCamera" accept="image/*" capture="environment" style="display:none;" />
-  <input type="file" id="inputAlbum" accept="image/*" style="display:none;" />
-
-  <!-- 設定モーダル -->
+  <!-- 設定モーダル（面積・ポール長のみ） -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-sheet">
       <div class="modal-header">
         <h3>⚙️ 計測設定</h3>
-        <button class="icon-btn" id="btnCloseSettings">閉じる</button>
+        <button type="button" class="icon-btn" id="btnCloseSettings">閉じる</button>
       </div>
 
       <div class="form-grid">
@@ -630,18 +648,6 @@
           </select>
         </div>
       </div>
-
-      <hr class="divider" />
-
-      <div class="form-grid">
-        <div class="form-item full">
-          <label>PWA管理・キャッシュ強制更新</label>
-          <div class="inline-row">
-            <button class="ctrl-btn" style="flex:1;background:#1d4ed8;padding:10px;" id="btnForceUpdate">🔄 最新版へ強制更新</button>
-            <button class="ctrl-btn" style="flex:1;padding:10px;" id="btnGenIcons">🎨 PWAアイコンDL</button>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -650,14 +656,14 @@
     <div class="modal-sheet" style="max-width:560px;">
       <div class="modal-header">
         <h3>📸 保存プレビュー（測定結果合成済み）</h3>
-        <button class="icon-btn" id="btnClosePreview">閉じる</button>
+        <button type="button" class="icon-btn" id="btnClosePreview">閉じる</button>
       </div>
       <div class="preview-img-box">
         <img id="previewImg" alt="測定結果プレビュー" />
       </div>
       <div class="inline-row">
-        <button class="ctrl-btn" style="flex:1;padding:11px;" id="btnCancelPreview">戻る</button>
-        <button class="ctrl-btn save" style="flex:2;padding:11px;font-size:0.88rem;" id="btnDownloadPreview">💾 この画像を共有 / 保存</button>
+        <button type="button" class="ctrl-btn" style="flex:1;padding:11px;" id="btnCancelPreview">戻る</button>
+        <button type="button" class="ctrl-btn save" style="flex:2;padding:11px;font-size:0.88rem;" id="btnDownloadPreview">💾 この画像を共有 / 保存</button>
       </div>
     </div>
   </div>
@@ -677,12 +683,11 @@
       img: null,
       imgWidth: 0,
       imgHeight: 0,
-      // 2つの十字マーカー
       crosshairs: [],
       draggingIdx: -1,
       lastFocusImgPt: null,
       trees: [], // [{x, y, distFromCenter, inPlot, manualOverride}]
-      // ビュー・拡大・移動（パン）
+      // ビュー・拡大・移動
       baseScale: 1,
       baseOffsetX: 0,
       baseOffsetY: 0,
@@ -691,8 +696,7 @@
       zoomOriginY: 0,
       panX: 0,
       panY: 0,
-      // 表示レイヤー（圏内ハイライトは初期ON）
-      showRing: true,
+      // 圏内ハイライト（初期ON）
       showZoneMask: true,
       // AI深度
       depthEstimator: null,
@@ -701,6 +705,8 @@
       depthW: 0,
       depthH: 0,
       zoneMaskCanvas: null,
+      zoneMaskBits: null, // Uint8Array (0: 圏外, 1: 圏内) ※①案自動検知用
+      zGrid: null,        // Float32Array (各ピクセルの推定奥行きZ) ※①案自動検知用
       calibK: null,
       calibC: null,
       center3D: null,
@@ -720,7 +726,7 @@
       el.textContent = msg;
       el.style.display = 'block';
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => { el.style.display = 'none'; }, 2500);
+      el._timer = setTimeout(() => { el.style.display = 'none'; }, 2600);
     }
 
     function getRadius() {
@@ -779,53 +785,59 @@
       render();
     }
 
-    // 画像読み込み
-    function handleFile(file) {
+    // 画像読み込み（Android端末での再撮影・再選択不具合対策込み）
+    function handleFileInputChange(e) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
       if (!file) return;
-      const url = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = () => {
-        const maxSide = 1600;
-        let w = img.naturalWidth;
-        let h = img.naturalHeight;
-        if (Math.max(w, h) > maxSide) {
-          const ratio = maxSide / Math.max(w, h);
-          w = Math.round(w * ratio);
-          h = Math.round(h * ratio);
-        }
-        const off = document.createElement('canvas');
-        off.width = w;
-        off.height = h;
-        off.getContext('2d').drawImage(img, 0, 0, w, h);
 
-        const normImg = new Image();
-        normImg.onload = () => {
-          state.img = normImg;
-          state.imgWidth = w;
-          state.imgHeight = h;
-          state.trees = [];
-          state.depthMap = null;
-          state.zoneMaskCanvas = null;
-          state.calibK = null;
-          state.calibC = null;
-          state.center3D = null;
-          state.ringPoints2D = [];
-          resetZoom(true);
-
-          document.getElementById('emptyState').style.display = 'none';
-          document.getElementById('floatingTools').style.display = 'flex';
-          fitImageToViewport();
-          placeCrosshairsAtCenter();
-          showToast('2つの「＋」をポールの両端へ移動してください');
-
-          if (state.aiReady) {
-            runDepthInference();
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 1600;
+          let w = img.naturalWidth;
+          let h = img.naturalHeight;
+          if (Math.max(w, h) > maxSide) {
+            const ratio = maxSide / Math.max(w, h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
           }
+          const off = document.createElement('canvas');
+          off.width = w;
+          off.height = h;
+          off.getContext('2d').drawImage(img, 0, 0, w, h);
+
+          const normImg = new Image();
+          normImg.onload = () => {
+            state.img = normImg;
+            state.imgWidth = w;
+            state.imgHeight = h;
+            state.trees = [];
+            state.depthMap = null;
+            state.zoneMaskCanvas = null;
+            state.zoneMaskBits = null;
+            state.zGrid = null;
+            state.calibK = null;
+            state.calibC = null;
+            state.center3D = null;
+            state.ringPoints2D = [];
+            resetZoom(true);
+
+            document.getElementById('emptyState').style.display = 'none';
+            fitImageToViewport();
+            placeCrosshairsAtCenter();
+            showToast('2つの「＋」をポールの両端へ移動してください');
+
+            if (state.aiReady) {
+              runDepthInference();
+            }
+          };
+          normImg.src = off.toDataURL('image/jpeg', 0.92);
         };
-        normImg.src = off.toDataURL('image/jpeg', 0.92);
-        URL.revokeObjectURL(url);
+        img.src = ev.target.result;
       };
-      img.src = url;
+      reader.readAsDataURL(file);
     }
 
     // AI単眼深度推定
@@ -849,6 +861,7 @@
         }
         badge.textContent = 'AI解析完了';
         badge.className = 'ai-badge';
+        updateUIState();
         render();
       } catch (err) {
         console.error('Depth inference error:', err);
@@ -881,7 +894,7 @@
       return { fPx, cx, cy };
     }
 
-    // 2つの十字マーカーからプロット中心3D座標と円形境界を計算
+    // 2つの十字マーカーからプロット中心3D座標と基準円周を計算
     function computePlotGeometry() {
       if (state.crosshairs.length !== 2) return;
       const { fPx, cx, cy } = getCameraParams();
@@ -902,7 +915,7 @@
       const Yb = Zb * ((poleBase.y - cy) / fPx);
       const horizDist = Math.hypot(Xb, Zb);
 
-      state.center3D = { x: Xb, y: Yb, z: Zb, horizDist, basePt: poleBase, topPt: poleTop };
+      state.center3D = { x: Xb, y: Yb, z: Zb, horizDist, basePt: poleBase, topPt: poleTop, polePx: pixelLen };
 
       const R = getRadius();
       const ring = [];
@@ -929,7 +942,7 @@
       recalculateAllTrees();
     }
 
-    // AI深度キャリブレーション＆圏内ハイライト生成
+    // AI深度キャリブレーション＆圏内ハイライト・自動検知用グリッド生成
     function calibrateDepthAndBuildZoneMask() {
       if (!state.depthMap || !state.center3D || state.ringPoints2D.length === 0) return;
       const samples = [];
@@ -982,16 +995,21 @@
         const imgData = zctx.createImageData(w, h);
         const px = imgData.data;
 
+        const bits = new Uint8Array(w * h);
+        const zGrid = new Float32Array(w * h);
+
         for (let pyIdx = 0; pyIdx < h; pyIdx++) {
           for (let pxIdx = 0; pxIdx < w; pxIdx++) {
             const i = pyIdx * w + pxIdx;
             const invZ = state.calibK * data[i] + state.calibC;
             const outIdx = i * 4;
             if (invZ <= 0.01) {
+              zGrid[i] = 999;
               px[outIdx] = 0; px[outIdx + 1] = 0; px[outIdx + 2] = 0; px[outIdx + 3] = 135;
               continue;
             }
             const z = 1 / invZ;
+            zGrid[i] = z;
             const u = (pxIdx / (w - 1)) * state.imgWidth;
             const xn = (u - cx) / fPx;
             const dx = z * xn - c3.x;
@@ -999,6 +1017,7 @@
             const rHoriz = Math.hypot(dx, dz);
 
             if (rHoriz <= R) {
+              bits[i] = 1;
               px[outIdx] = 34; px[outIdx + 1] = 197; px[outIdx + 2] = 94; px[outIdx + 3] = 36;
             } else {
               px[outIdx] = 2; px[outIdx + 1] = 6; px[outIdx + 2] = 23; px[outIdx + 3] = 145;
@@ -1007,6 +1026,175 @@
         }
         zctx.putImageData(imgData, 0, 0);
         state.zoneMaskCanvas = zc;
+        state.zoneMaskBits = bits;
+        state.zGrid = zGrid;
+      }
+    }
+
+    // =====================================================
+    // 追加AIなし①案：深度マスク＋縦柱解析による自動仮ナンバリング
+    // =====================================================
+    function runAutoDetectTrunks() {
+      if (!state.zoneMaskBits || !state.zGrid || !state.center3D) {
+        showToast('AI深度解析が完了してから実行してください');
+        return;
+      }
+
+      const dw = state.depthW;
+      const dh = state.depthH;
+      const bits = state.zoneMaskBits;
+      const zGrid = state.zGrid;
+      const c3 = state.center3D;
+      const { fPx } = getCameraParams();
+
+      // 地面（ポール根元）より上で樹冠より下の「幹バンド帯域」を設定
+      const baseDy = Math.round((c3.basePt.y / state.imgHeight) * (dh - 1));
+      const poleDh = Math.max(8, Math.round((c3.polePx / state.imgHeight) * dh));
+      const yBottom = Math.min(dh - 2, Math.max(6, baseDy - Math.round(poleDh * 0.22)));
+      const yTop = Math.max(1, Math.min(yBottom - 10, baseDy - Math.round(poleDh * 2.2)));
+      const bandH = yBottom - yTop + 1;
+      if (bandH < 8) {
+        showToast('ポールの位置を先に調整してください');
+        return;
+      }
+
+      // 基準ポール付近の除外範囲（画像上のポールX座標周辺）
+      const poleMinX = Math.min(c3.basePt.x, c3.topPt.x);
+      const poleMaxX = Math.max(c3.basePt.x, c3.topPt.x);
+      const polePad = Math.max(8, state.imgWidth * 0.012);
+
+      // 各列 x の「圏内縦連続率」と「代表距離 Z」を算出
+      const colRatio = new Float32Array(dw);
+      const colZ = new Float32Array(dw);
+      const colMidY = new Float32Array(dw);
+
+      for (let x = 0; x < dw; x++) {
+        let inCount = 0;
+        let maxRun = 0;
+        let curRun = 0;
+        let sumY = 0;
+        const zList = [];
+
+        for (let y = yTop; y <= yBottom; y++) {
+          const idx = y * dw + x;
+          if (bits[idx] === 1) {
+            inCount++;
+            curRun++;
+            if (curRun > maxRun) maxRun = curRun;
+            sumY += y;
+            zList.push(zGrid[idx]);
+          } else {
+            curRun = 0;
+          }
+        }
+
+        // 縦方向に途切れず伸びている柱を強く評価
+        const ratio = (inCount / bandH) * 0.55 + (maxRun / bandH) * 0.45;
+        colRatio[x] = ratio;
+
+        if (zList.length > 0) {
+          zList.sort((a, b) => a - b);
+          colZ[x] = zList[Math.floor(zList.length / 2)];
+          colMidY[x] = sumY / inCount;
+        } else {
+          colZ[x] = 999;
+          colMidY[x] = (yTop + yBottom) / 2;
+        }
+      }
+
+      // 3列移動平均で微細ノイズを平滑化
+      const smooth = new Float32Array(dw);
+      for (let x = 0; x < dw; x++) {
+        const l = colRatio[Math.max(0, x - 1)];
+        const m = colRatio[x];
+        const r = colRatio[Math.min(dw - 1, x + 1)];
+        smooth[x] = (l + m * 2 + r) / 4;
+      }
+
+      // 連続する柱区間を抽出（隣接列で距離Zが1.3m以上急変したら別の木として分割）
+      const threshold = 0.46;
+      const segments = [];
+      let segStart = -1;
+      let prevZ = 999;
+
+      for (let x = 0; x < dw; x++) {
+        const active = smooth[x] >= threshold && colZ[x] < 100;
+        if (active) {
+          if (segStart === -1) {
+            segStart = x;
+            prevZ = colZ[x];
+          } else if (Math.abs(colZ[x] - prevZ) > 1.35) {
+            // 奥行き段差による隣接木の分離
+            segments.push({ start: segStart, end: x - 1 });
+            segStart = x;
+            prevZ = colZ[x];
+          } else {
+            prevZ = prevZ * 0.7 + colZ[x] * 0.3;
+          }
+        } else if (segStart !== -1) {
+          segments.push({ start: segStart, end: x - 1 });
+          segStart = -1;
+          prevZ = 999;
+        }
+      }
+      if (segStart !== -1) {
+        segments.push({ start: segStart, end: dw - 1 });
+      }
+
+      // 各区間を立木候補へ変換（細すぎるノイズ・基準ポール自体を除外）
+      const detected = [];
+      for (const seg of segments) {
+        const widthDpx = seg.end - seg.start + 1;
+        if (widthDpx < 2) continue;
+
+        const centerDx = (seg.start + seg.end) / 2;
+        const imgX = (centerDx / (dw - 1)) * state.imgWidth;
+
+        // 基準ポールと重なる細い柱は除外
+        const imgWidthPx = (widthDpx / dw) * state.imgWidth;
+        if (imgX >= poleMinX - polePad && imgX <= poleMaxX + polePad && imgWidthPx < state.imgWidth * 0.045) {
+          continue;
+        }
+
+        // 区間内の代表Zと中心Yを取得
+        const segZs = [];
+        let sumMidY = 0;
+        for (let x = seg.start; x <= seg.end; x++) {
+          if (colZ[x] < 100) segZs.push(colZ[x]);
+          sumMidY += colMidY[x];
+        }
+        if (segZs.length === 0) continue;
+        segZs.sort((a, b) => a - b);
+        const repZ = segZs[Math.floor(segZs.length / 2)];
+
+        // 推定幹幅（m）で極端な細枝・下草を除外（約5cm未満カット）
+        const estDiamM = (imgWidthPx * repZ) / fPx;
+        if (estDiamM < 0.05) continue;
+
+        const avgDy = sumMidY / widthDpx;
+        const imgY = (avgDy / (dh - 1)) * state.imgHeight;
+
+        const res = measureTreePoint(imgX, imgY);
+        if (res.inPlot) {
+          detected.push({
+            x: imgX,
+            y: imgY,
+            distFromCenter: res.distFromCenter,
+            inPlot: true
+          });
+        }
+      }
+
+      // 左から右の順（見やすい通し番号）に並べて反映
+      detected.sort((a, b) => a.x - b.x);
+      state.trees = detected;
+      updateUIState();
+      render();
+
+      if (detected.length > 0) {
+        showToast(`⚡ ${detected.length}本を自動仮検知（誤検知はタップで修正可）`);
+      } else {
+        showToast('圏内に柱状の立木を検知できませんでした（手動タップしてください）');
       }
     }
 
@@ -1068,7 +1256,6 @@
       clampPan();
     }
 
-    // パン範囲クランプ（画像が画面外へ飛び出さないよう制限）
     function clampPan() {
       if (!state.img || state.zoomFactor <= 1.0) {
         state.panX = 0;
@@ -1218,7 +1405,7 @@
       bIn.disabled = !isZoomed || state.zoomFactor >= 4.0;
     }
 
-    // メイン描画（保存用出力も共通化：保存時は十字マーカーを除外）
+    // メイン描画
     function drawScene(targetCtx, width, height, isExport = false) {
       targetCtx.save();
       targetCtx.clearRect(0, 0, width, height);
@@ -1247,36 +1434,22 @@
         ? Math.max(1, state.imgWidth / 900)
         : (1 / scale) * Math.max(0.95, Math.min(1.4, window.innerWidth / 520));
 
-      // 3. 円形プロット境界リング
-      if (state.showRing && state.ringPoints2D.length > 1 && state.center3D) {
+      // 3. AI未完了時のみ補助用の薄い仮境界を表示（AI解析完了後は圏内ハイライトに統一しスッキリ表示）
+      if (!isExport && !state.zoneMaskCanvas && state.ringPoints2D.length > 1 && state.center3D) {
         targetCtx.save();
         for (let i = 0; i < state.ringPoints2D.length - 1; i++) {
           const p1 = state.ringPoints2D[i];
           const p2 = state.ringPoints2D[i + 1];
           if (!p1.visible || !p2.visible) continue;
-
-          const isBack = p1.pz > state.center3D.z;
           targetCtx.beginPath();
           targetCtx.moveTo(p1.x, p1.y);
           targetCtx.lineTo(p2.x, p2.y);
-          targetCtx.strokeStyle = isBack ? 'rgba(74, 222, 128, 0.85)' : '#22c55e';
-          targetCtx.lineWidth = (isBack ? 2.5 : 3.5) * uiScale;
-          targetCtx.setLineDash(isBack ? [10 * uiScale, 6 * uiScale] : []);
+          targetCtx.strokeStyle = 'rgba(74, 222, 128, 0.55)';
+          targetCtx.lineWidth = 2.5 * uiScale;
+          targetCtx.setLineDash([8 * uiScale, 6 * uiScale]);
           targetCtx.stroke();
         }
         targetCtx.setLineDash([]);
-
-        const frontPt = state.ringPoints2D[Math.floor(state.ringPoints2D.length / 2)];
-        if (frontPt && frontPt.visible) {
-          const label = `R=${getRadius().toFixed(2)}m (${state.areaM2}㎡)`;
-          targetCtx.font = `bold ${Math.round(12 * uiScale)}px sans-serif`;
-          const tw = targetCtx.measureText(label).width;
-          targetCtx.fillStyle = 'rgba(20, 83, 45, 0.9)';
-          targetCtx.fillRect(frontPt.x - tw / 2 - 6 * uiScale, frontPt.y - 20 * uiScale, tw + 12 * uiScale, 18 * uiScale);
-          targetCtx.fillStyle = '#86efac';
-          targetCtx.textAlign = 'center';
-          targetCtx.fillText(label, frontPt.x, frontPt.y - 7 * uiScale);
-        }
         targetCtx.restore();
       }
 
@@ -1409,14 +1582,17 @@
         : '-- m';
 
       const hasImg = !!state.img;
+      const hasDepth = !!state.zoneMaskCanvas;
       document.getElementById('btnToggleZoom').disabled = !hasImg;
+      document.getElementById('toggleZoneMask').disabled = !hasDepth;
+      document.getElementById('btnAutoDetect').disabled = !hasDepth;
       document.getElementById('btnCenterCrosshairs').disabled = !hasImg;
       document.getElementById('btnUndoTree').disabled = state.trees.length === 0;
       document.getElementById('btnCopyText').disabled = !state.center3D;
       document.getElementById('btnSaveImage').disabled = !hasImg;
     }
 
-    // タッチ・マウス操作（十字ドラッグ優先、それ以外は立木タップカウント）
+    // タッチ・マウス操作
     let downPos = null;
     let movedFlag = false;
 
@@ -1515,16 +1691,23 @@
       render();
     });
 
-    // ボタン連携
-    document.getElementById('btnCameraStart').onclick = () => document.getElementById('inputCamera').click();
-    document.getElementById('btnAlbumStart').onclick = () => document.getElementById('inputAlbum').click();
-    document.getElementById('btnNewPhoto').onclick = () => document.getElementById('inputAlbum').click();
-    document.getElementById('inputCamera').onchange = (e) => handleFile(e.target.files[0]);
-    document.getElementById('inputAlbum').onchange = (e) => handleFile(e.target.files[0]);
+    // ファイル入力（起動カード＋操作パネルすべて同じハンドラに接続）
+    ['inputCameraStart', 'inputAlbumStart', 'inputCameraPanel', 'inputAlbumPanel'].forEach((id) => {
+      document.getElementById(id).addEventListener('change', handleFileInputChange);
+    });
 
     document.getElementById('btnToggleZoom').onclick = toggleZoom;
     document.getElementById('btnZoomOut').onclick = () => changeZoomStep(-0.5);
     document.getElementById('btnZoomIn').onclick = () => changeZoomStep(0.5);
+
+    document.getElementById('toggleZoneMask').onclick = function() {
+      if (!state.zoneMaskCanvas) { showToast('AI解析完了後に使用できます'); return; }
+      state.showZoneMask = !state.showZoneMask;
+      this.classList.toggle('active', state.showZoneMask);
+      render();
+    };
+
+    document.getElementById('btnAutoDetect').onclick = runAutoDetectTrunks;
 
     document.getElementById('btnCenterCrosshairs').onclick = () => {
       resetZoom(true);
@@ -1538,23 +1721,11 @@
       render();
     };
 
-    document.getElementById('toggleRing').onclick = function() {
-      state.showRing = !state.showRing;
-      this.classList.toggle('active', state.showRing);
-      render();
-    };
-    document.getElementById('toggleZoneMask').onclick = function() {
-      if (!state.zoneMaskCanvas) { showToast('AI解析完了後に使用できます'); return; }
-      state.showZoneMask = !state.showZoneMask;
-      this.classList.toggle('active', state.showZoneMask);
-      render();
-    };
-
     document.getElementById('btnCopyText').onclick = async () => {
       const inCount = state.trees.filter(t => t.inPlot).length;
       const haCount = Math.round(inCount * (10000 / state.areaM2));
       const now = new Date().toLocaleString('ja-JP');
-      const text = `【立木本数調査】${now}\nプロット面積: ${state.areaM2}㎡ (半径${getRadius().toFixed(2)}m)\n立木本数: ${inCount}本 (${haCount}本/ha)\n中心距離: ${state.center3D ? state.center3D.horizDist.toFixed(1) + 'm' : '--'} / 基準ポール: ${state.poleLen}m`;
+      const text = `【立木本数調査】${now}\nプロット面積: ${state.areaM2}㎡ (半径${getRadius().toFixed(2)}m)\n立木本数: ${inCount}本（${haCount}本/ha）\n中心距離: ${state.center3D ? state.center3D.horizDist.toFixed(1) + 'm' : '--'} / 基準ポール: ${state.poleLen}m`;
       try {
         await navigator.clipboard.writeText(text);
         showToast('調査結果をクリップボードにコピーしました');
@@ -1585,7 +1756,6 @@
       const expCtx = exp.getContext('2d');
       drawScene(expCtx, state.imgWidth, state.imgHeight, true);
 
-      // 左下にスッキリと測定結果を合成
       const inCount = state.trees.filter(t => t.inPlot).length;
       const haCount = Math.round(inCount * (10000 / state.areaM2));
       const timeStr = new Date().toLocaleString('ja-JP');
@@ -1671,49 +1841,7 @@
     document.getElementById('paramArea').addEventListener('change', applyParams);
     document.getElementById('paramPoleLen').addEventListener('change', applyParams);
 
-    // PWAアイコン自動生成
-    document.getElementById('btnGenIcons').onclick = () => {
-      [192, 512].forEach((size) => {
-        const c = document.createElement('canvas');
-        c.width = size; c.height = size;
-        const g = c.getContext('2d');
-        g.fillStyle = '#14532d';
-        g.beginPath();
-        g.roundRect(0, 0, size, size, size * 0.22);
-        g.fill();
-
-        g.strokeStyle = '#4ade80';
-        g.lineWidth = size * 0.035;
-        g.setLineDash([size * 0.06, size * 0.04]);
-        g.beginPath();
-        g.ellipse(size * 0.5, size * 0.77, size * 0.35, size * 0.11, 0, 0, Math.PI * 2);
-        g.stroke();
-        g.setLineDash([]);
-
-        g.fillStyle = '#22c55e';
-        g.beginPath();
-        g.moveTo(size * 0.5, size * 0.16);
-        g.lineTo(size * 0.31, size * 0.47);
-        g.lineTo(size * 0.42, size * 0.47);
-        g.lineTo(size * 0.27, size * 0.69);
-        g.lineTo(size * 0.73, size * 0.69);
-        g.lineTo(size * 0.58, size * 0.47);
-        g.lineTo(size * 0.69, size * 0.47);
-        g.closePath();
-        g.fill();
-
-        g.fillStyle = '#a16207';
-        g.fillRect(size * 0.46, size * 0.68, size * 0.08, size * 0.12);
-
-        const a = document.createElement('a');
-        a.download = `icon-${size}.png`;
-        a.href = c.toDataURL('image/png');
-        a.click();
-      });
-      showToast('icon-192.png と icon-512.png を生成しました');
-    };
-
-    // 超強力絶対キャッシュ更新版 Service Worker
+    // 超強力絶対キャッシュ更新版 Service Worker 連携
     if ('serviceWorker' in navigator) {
       let refreshing = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -1735,6 +1863,7 @@
       });
 
       document.getElementById('btnForceUpdate').onclick = async () => {
+        if (!confirm('キャッシュを消去して最新版へ強制更新しますか？')) return;
         showToast('キャッシュを完全消去して再読込します...');
         if ('caches' in window) {
           const keys = await caches.keys();
