@@ -11,17 +11,6 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-
-   <script async src="https://www.googletagmanager.com/gtag/js?id=G-WXBP6CPKLP"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      // ここも測定IDに書き換えます
-      gtag('config', 'G-WXBP6CPKLP');
-    </script>
-  
   <style>
     :root {
       --bg: #0f172a;
@@ -527,7 +516,7 @@
   <div class="app-shell">
     <header>
       <div class="brand">
-        <span>🌲 立木本数 <span class="ver-tag">V0.4</span></span>
+        <span>🌲 立木本数 <span class="ver-tag">V0.5</span></span>
         <span id="aiStatus" class="ai-badge loading">AI準備中...</span>
       </div>
       <div class="header-guide" id="guideText">📱 スマホを横持ちで操作してください</div>
@@ -686,7 +675,7 @@
       crosshairs: [],
       draggingIdx: -1,
       lastFocusImgPt: null,
-      trees: [], // [{x, y, distFromCenter, inPlot, manualOverride}]
+      trees: [],
       // ビュー・拡大・移動
       baseScale: 1,
       baseOffsetX: 0,
@@ -705,8 +694,8 @@
       depthW: 0,
       depthH: 0,
       zoneMaskCanvas: null,
-      zoneMaskBits: null, // Uint8Array (0: 圏外, 1: 圏内) ※①案自動検知用
-      zGrid: null,        // Float32Array (各ピクセルの推定奥行きZ) ※①案自動検知用
+      zoneMaskBits: null,
+      zGrid: null,
       calibK: null,
       calibC: null,
       center3D: null,
@@ -717,6 +706,7 @@
       previewDataUrl: null,
     };
 
+    const viewportEl = document.getElementById('viewport');
     const canvas = document.getElementById('mainCanvas');
     const ctx = canvas.getContext('2d');
     let panRepeatTimer = null;
@@ -785,7 +775,7 @@
       render();
     }
 
-    // 画像読み込み（Android端末での再撮影・再選択不具合対策込み）
+    // 画像読み込み
     function handleFileInputChange(e) {
       const file = e.target.files && e.target.files[0];
       e.target.value = '';
@@ -942,7 +932,7 @@
       recalculateAllTrees();
     }
 
-    // AI深度キャリブレーション＆圏内ハイライト・自動検知用グリッド生成
+    // AI深度キャリブレーション＆圏内ハイライト生成
     function calibrateDepthAndBuildZoneMask() {
       if (!state.depthMap || !state.center3D || state.ringPoints2D.length === 0) return;
       const samples = [];
@@ -1031,9 +1021,7 @@
       }
     }
 
-    // =====================================================
     // 追加AIなし①案：深度マスク＋縦柱解析による自動仮ナンバリング
-    // =====================================================
     function runAutoDetectTrunks() {
       if (!state.zoneMaskBits || !state.zGrid || !state.center3D) {
         showToast('AI深度解析が完了してから実行してください');
@@ -1047,7 +1035,6 @@
       const c3 = state.center3D;
       const { fPx } = getCameraParams();
 
-      // 地面（ポール根元）より上で樹冠より下の「幹バンド帯域」を設定
       const baseDy = Math.round((c3.basePt.y / state.imgHeight) * (dh - 1));
       const poleDh = Math.max(8, Math.round((c3.polePx / state.imgHeight) * dh));
       const yBottom = Math.min(dh - 2, Math.max(6, baseDy - Math.round(poleDh * 0.22)));
@@ -1058,12 +1045,10 @@
         return;
       }
 
-      // 基準ポール付近の除外範囲（画像上のポールX座標周辺）
       const poleMinX = Math.min(c3.basePt.x, c3.topPt.x);
       const poleMaxX = Math.max(c3.basePt.x, c3.topPt.x);
-      const polePad = Math.max(8, state.imgWidth * 0.012);
+      const polePad = Math.max(6, state.imgWidth * 0.008);
 
-      // 各列 x の「圏内縦連続率」と「代表距離 Z」を算出
       const colRatio = new Float32Array(dw);
       const colZ = new Float32Array(dw);
       const colMidY = new Float32Array(dw);
@@ -1088,9 +1073,7 @@
           }
         }
 
-        // 縦方向に途切れず伸びている柱を強く評価
-        const ratio = (inCount / bandH) * 0.55 + (maxRun / bandH) * 0.45;
-        colRatio[x] = ratio;
+        colRatio[x] = (inCount / bandH) * 0.55 + (maxRun / bandH) * 0.45;
 
         if (zList.length > 0) {
           zList.sort((a, b) => a - b);
@@ -1102,7 +1085,6 @@
         }
       }
 
-      // 3列移動平均で微細ノイズを平滑化
       const smooth = new Float32Array(dw);
       for (let x = 0; x < dw; x++) {
         const l = colRatio[Math.max(0, x - 1)];
@@ -1111,8 +1093,7 @@
         smooth[x] = (l + m * 2 + r) / 4;
       }
 
-      // 連続する柱区間を抽出（隣接列で距離Zが1.3m以上急変したら別の木として分割）
-      const threshold = 0.46;
+      const threshold = 0.45;
       const segments = [];
       let segStart = -1;
       let prevZ = 999;
@@ -1124,7 +1105,6 @@
             segStart = x;
             prevZ = colZ[x];
           } else if (Math.abs(colZ[x] - prevZ) > 1.35) {
-            // 奥行き段差による隣接木の分離
             segments.push({ start: segStart, end: x - 1 });
             segStart = x;
             prevZ = colZ[x];
@@ -1141,7 +1121,6 @@
         segments.push({ start: segStart, end: dw - 1 });
       }
 
-      // 各区間を立木候補へ変換（細すぎるノイズ・基準ポール自体を除外）
       const detected = [];
       for (const seg of segments) {
         const widthDpx = seg.end - seg.start + 1;
@@ -1149,14 +1128,8 @@
 
         const centerDx = (seg.start + seg.end) / 2;
         const imgX = (centerDx / (dw - 1)) * state.imgWidth;
-
-        // 基準ポールと重なる細い柱は除外
         const imgWidthPx = (widthDpx / dw) * state.imgWidth;
-        if (imgX >= poleMinX - polePad && imgX <= poleMaxX + polePad && imgWidthPx < state.imgWidth * 0.045) {
-          continue;
-        }
 
-        // 区間内の代表Zと中心Yを取得
         const segZs = [];
         let sumMidY = 0;
         for (let x = seg.start; x <= seg.end; x++) {
@@ -1167,9 +1140,14 @@
         segZs.sort((a, b) => a - b);
         const repZ = segZs[Math.floor(segZs.length / 2)];
 
-        // 推定幹幅（m）で極端な細枝・下草を除外（約5cm未満カット）
         const estDiamM = (imgWidthPx * repZ) / fPx;
+        // 5cm未満の細枝・ノイズを除外
         if (estDiamM < 0.05) continue;
+
+        // 単独で立っている細いポール（推定幅10cm未満）のみ除外（ポールを立てかけた太い幹は残す）
+        if (imgX >= poleMinX - polePad && imgX <= poleMaxX + polePad && estDiamM < 0.10) {
+          continue;
+        }
 
         const avgDy = sumMidY / widthDpx;
         const imgY = (avgDy / (dh - 1)) * state.imgHeight;
@@ -1185,7 +1163,6 @@
         }
       }
 
-      // 左から右の順（見やすい通し番号）に並べて反映
       detected.sort((a, b) => a.x - b.x);
       state.trees = detected;
       updateUIState();
@@ -1242,12 +1219,15 @@
       updateUIState();
     }
 
-    // ビューフィット
+    // ビューフィット（高解像度対応）
     function fitImageToViewport() {
+      const rect = viewportEl.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+
       if (!state.img) return;
-      const rect = document.getElementById('viewport').getBoundingClientRect();
-      canvas.width = rect.width * devicePixelRatio;
-      canvas.height = rect.height * devicePixelRatio;
       const sx = rect.width / state.imgWidth;
       const sy = rect.height / state.imgHeight;
       state.baseScale = Math.min(sx, sy);
@@ -1262,7 +1242,7 @@
         state.panY = 0;
         return;
       }
-      const rect = document.getElementById('viewport').getBoundingClientRect();
+      const rect = viewportEl.getBoundingClientRect();
       const s = state.baseScale * state.zoomFactor;
       const dispW = state.imgWidth * s;
       const dispH = state.imgHeight * s;
@@ -1344,7 +1324,7 @@
 
     function panView(direction) {
       if (!state.img || state.zoomFactor <= 1.0) return;
-      const rect = document.getElementById('viewport').getBoundingClientRect();
+      const rect = viewportEl.getBoundingClientRect();
       const stepX = Math.max(36, rect.width * 0.14);
       const stepY = Math.max(36, rect.height * 0.14);
 
@@ -1405,19 +1385,21 @@
       bIn.disabled = !isZoomed || state.zoomFactor >= 4.0;
     }
 
-    // メイン描画
-    function drawScene(targetCtx, width, height, isExport = false) {
+    // メイン描画（物理ピクセル全領域の完全クリア修正済み）
+    function drawScene(targetCtx, isExport = false) {
       targetCtx.save();
-      targetCtx.clearRect(0, 0, width, height);
+      targetCtx.setTransform(1, 0, 0, 1, 0, 0);
+      targetCtx.clearRect(0, 0, targetCtx.canvas.width, targetCtx.canvas.height);
 
       if (!state.img) {
         targetCtx.restore();
         return;
       }
 
+      const dpr = window.devicePixelRatio || 1;
       const { scale, offsetX, offsetY } = getViewTransform();
       if (!isExport) {
-        targetCtx.scale(devicePixelRatio, devicePixelRatio);
+        targetCtx.scale(dpr, dpr);
         targetCtx.translate(offsetX, offsetY);
         targetCtx.scale(scale, scale);
       }
@@ -1434,7 +1416,7 @@
         ? Math.max(1, state.imgWidth / 900)
         : (1 / scale) * Math.max(0.95, Math.min(1.4, window.innerWidth / 520));
 
-      // 3. AI未完了時のみ補助用の薄い仮境界を表示（AI解析完了後は圏内ハイライトに統一しスッキリ表示）
+      // 3. AI未完了時のみ補助用の薄い仮境界を表示
       if (!isExport && !state.zoneMaskCanvas && state.ringPoints2D.length > 1 && state.center3D) {
         targetCtx.save();
         for (let i = 0; i < state.ringPoints2D.length - 1; i++) {
@@ -1560,8 +1542,7 @@
     }
 
     function render() {
-      const rect = document.getElementById('viewport').getBoundingClientRect();
-      drawScene(ctx, rect.width, rect.height, false);
+      drawScene(ctx, false);
     }
 
     function updateUIState() {
@@ -1691,7 +1672,7 @@
       render();
     });
 
-    // ファイル入力（起動カード＋操作パネルすべて同じハンドラに接続）
+    // ファイル入力
     ['inputCameraStart', 'inputAlbumStart', 'inputCameraPanel', 'inputAlbumPanel'].forEach((id) => {
       document.getElementById(id).addEventListener('change', handleFileInputChange);
     });
@@ -1754,7 +1735,7 @@
       exp.width = state.imgWidth;
       exp.height = state.imgHeight;
       const expCtx = exp.getContext('2d');
-      drawScene(expCtx, state.imgWidth, state.imgHeight, true);
+      drawScene(expCtx, true);
 
       const inCount = state.trees.filter(t => t.inPlot).length;
       const haCount = Math.round(inCount * (10000 / state.areaM2));
@@ -1875,11 +1856,17 @@
       };
     }
 
-    window.addEventListener('resize', () => {
-      if (state.img) {
-        fitImageToViewport();
-        render();
-      }
+    // 回転・リサイズ時の自動追従（ResizeObserver + orientationchange）
+    const handleViewportResize = () => {
+      fitImageToViewport();
+      render();
+    };
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(handleViewportResize).observe(viewportEl);
+    }
+    window.addEventListener('resize', handleViewportResize);
+    window.addEventListener('orientationchange', () => {
+      setTimeout(handleViewportResize, 150);
     });
 
     initAI();
